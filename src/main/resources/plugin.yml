@@ -1,0 +1,15 @@
+name: tokaOutline
+main: dev.toka.outline.Main
+version: "0.0.1"
+api: ["1.0.4"]
+load: POSTWORLD
+description: 實測：用結構方塊的外框顯示範圍
+commands:
+  outline:
+    description: 實測用結構方塊外框
+    usage: "/outline <邊長 | off>"
+    permission: tokaoutline.use
+permissions:
+  tokaoutline.use:
+    description: 使用實測指令
+    default: op
