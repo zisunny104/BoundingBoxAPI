@@ -29,9 +29,12 @@ public final class Main extends PluginBase {
         clear(player);
         if (args.length == 0 || args[0].equalsIgnoreCase("off")) { player.sendMessage("框已關閉"); return true; }
         int size;
-        try { size = Integer.parseInt(args[0]); } catch (NumberFormatException bad) { player.sendMessage("用法：/outline <邊長 | off>"); return true; }
-        BlockVector3 at = new BlockVector3(player.getFloorX(), player.getFloorY() - 1, player.getFloorZ());
-        show(player, at, new int[]{0, 1, 0}, new int[]{size, size, size});
+        try { size = Integer.parseInt(args[0]); } catch (NumberFormatException bad) { player.sendMessage("用法：/outline <邊長 [here] | off>"); return true; }
+        boolean here = args.length > 1 && args[1].equalsIgnoreCase("here");
+        int bottom = player.getLevel().getDimensionData().getMinHeight();
+        // hidden: the block sits at the very bottom of the world under the player and the offset carries the frame up to where it is wanted
+        BlockVector3 at = here ? new BlockVector3(player.getFloorX(), player.getFloorY() - 1, player.getFloorZ()) : new BlockVector3(player.getFloorX(), bottom, player.getFloorZ());
+        show(player, at, new int[]{0, player.getFloorY() - at.y, 0}, new int[]{size, size, size});
         shown.put(player.getUniqueId(), at);
         player.sendMessage("已畫出 " + size + " 格的框（起點在腳下方塊上方）。/outline off 關閉");
         return true;
