@@ -1,15 +1,6 @@
-name: tokaOutline
-main: dev.toka.outline.Main
-version: "0.0.3"
+name: BoundingBoxAPI
+main: dev.boundingbox.api.Main
+version: "1.0.0"
 api: ["1.0.4"]
-load: POSTWORLD
-description: 實測：用結構方塊的外框顯示範圍
-commands:
-  outline:
-    description: 實測用結構方塊外框
-    usage: "/outline <邊長 | off>"
-    permission: tokaoutline.use
-permissions:
-  tokaoutline.use:
-    description: 使用實測指令
-    default: op
+load: STARTUP
+description: 讓其他外掛把任何方塊範圍用結構方塊的邊界框顯示給玩家看（沒有指令，只提供方法）
