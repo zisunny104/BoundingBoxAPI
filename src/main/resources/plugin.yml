@@ -1,6 +1,6 @@
 name: tokaOutline
 main: dev.toka.outline.Main
-version: "0.0.2"
+version: "0.0.3"
 api: ["1.0.4"]
 load: POSTWORLD
 description: 實測：用結構方塊的外框顯示範圍
