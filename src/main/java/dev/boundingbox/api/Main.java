@@ -61,15 +61,24 @@ public final class Main extends PluginBase implements Listener {
         while (own.size() >= maxBoxes) clearBox(player, own.keySet().iterator().next());
         int minX = Math.min(x1, x2), minY = Math.min(y1, y2), minZ = Math.min(z1, z2);
         int sizeX = Math.abs(x1 - x2) + 1, sizeY = Math.abs(y1 - y2) + 1, sizeZ = Math.abs(z1 - z2) + 1;
-        // the hidden block stands under the part of the area that is nearest to the player, one column further for each box already shown
-        int bx = Math.max(minX, Math.min(player.getFloorX(), minX + sizeX - 1)) + own.size();
+        // the hidden block stands under the part of the area that is nearest to the player, or in the next column no shown box uses
         int bz = Math.max(minZ, Math.min(player.getFloorZ(), minZ + sizeZ - 1));
+        int bx = freeColumn(Math.max(minX, Math.min(player.getFloorX(), minX + sizeX - 1)), bz,
+                own.values().stream().map(box -> new int[]{box.x(), box.z()}).toList());
         int by = level.getDimensionData().getMinHeight();
         send(player, bx, by, bz, GlobalBlockPalette.getOrCreateRuntimeId(cn.nukkit.block.BlockID.STRUCTURE_BLOCK, 0));
         send(player, bx, by, bz, minX - bx, minY - by, minZ - bz, sizeX, sizeY, sizeZ);
         int life = seconds > 0 ? seconds : defaultSeconds;
         int task = life <= 0 ? -1 : getServer().getScheduler().scheduleDelayedTask(this, () -> clearBox(player, tag), life * 20).getTaskId();
         own.put(tag, new Box(bx, by, bz, task));
+    }
+
+    /** The first x from the given one where no shown box has its hidden block; two boxes in one column would overwrite each other. */
+    static int freeColumn(int x, int z, List<int[]> used) {
+        for (int at = x; ; at++) {
+            int column = at;
+            if (used.stream().noneMatch(taken -> taken[0] == column && taken[1] == z)) return at;
+        }
     }
 
     /** Takes one box away from one player. */
@@ -121,10 +130,16 @@ public final class Main extends PluginBase implements Listener {
         } catch (IOException failed) { getLogger().warning("NBT: " + failed.getMessage()); }
     }
 
-    @EventHandler public void quit(PlayerQuitEvent event) { shown.remove(event.getPlayer().getUniqueId()); }
+    @EventHandler public void quit(PlayerQuitEvent event) { forget(event.getPlayer()); }
 
     /** The block is only known to the world the box was shown in */
     @EventHandler public void teleport(PlayerTeleportEvent event) {
-        if (event.getFrom().getLevel() != event.getTo().getLevel()) shown.remove(event.getPlayer().getUniqueId());
+        if (event.getFrom().getLevel() != event.getTo().getLevel()) forget(event.getPlayer());
+    }
+
+    /** Drops what was shown without sending anything, and its timers: a left-over timer would take away a newer box of the same tag. */
+    private void forget(Player player) {
+        Map<String, Box> own = shown.remove(player.getUniqueId());
+        if (own != null) for (Box box : own.values()) if (box.task() >= 0) getServer().getScheduler().cancelTask(box.task());
     }
 }
